@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "skills": {
+    "cocos-creator-3x-cn": {
+      "source": "zpqq132555/skills",
+      "sourceType": "github",
+      "computedHash": "c43a9fe3b11e47a39ef00d0eb6af291a3682e14abe8b07d71f9c1c911c192e45"
+    },
+    "cocos-mcp-setup": {
+      "source": "tinycellcorp/cocos-mcp-server",
+      "sourceType": "github",
+      "computedHash": "3dcf546830bb9ed82e898617ca29366b34ca6dc7b752af68b080c3446d4995de"
+    },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "computedHash": "d31e234f0c90694a670222cdd1dafa853e051d7066beda389f1097c22dadd461"
+    },
+    "theone-cocos-standards": {
+      "source": "the1studio/theone-training-skills",
+      "sourceType": "github",
+      "computedHash": "f248876291ca89280edfa337367864f58b58728d343835e876da41d67f05deb6"
+    }
+  }
+}

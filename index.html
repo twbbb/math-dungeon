@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🎮 游戏中心 - Game Hub</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #0a0e1a;
+      color: #e0e0e0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== 背景动画 ===== */
+    .bg-effects {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-effects .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .bg-effects .orb:nth-child(1) {
+      width: 400px; height: 400px;
+      background: #667eea;
+      top: -100px; left: -100px;
+      animation-delay: 0s;
+    }
+
+    .bg-effects .orb:nth-child(2) {
+      width: 350px; height: 350px;
+      background: #764ba2;
+      bottom: -80px; right: -80px;
+      animation-delay: -7s;
+    }
+
+    .bg-effects .orb:nth-child(3) {
+      width: 300px; height: 300px;
+      background: #f093fb;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -14s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(30px, -30px) scale(1.05); }
+      50% { transform: translate(-20px, 20px) scale(0.95); }
+      75% { transform: translate(20px, 10px) scale(1.02); }
+    }
+
+    /* ===== 星星粒子 ===== */
+    .stars {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle 3s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 0.8; }
+    }
+
+    /* ===== 主体容器 ===== */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 50px 20px 60px;
+    }
+
+    /* ===== 头部 ===== */
+    .header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .header-icon {
+      font-size: 4em;
+      display: block;
+      margin-bottom: 16px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .header h1 {
+      font-size: 2.6em;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      letter-spacing: 2px;
+    }
+
+    .header .subtitle {
+      color: #888;
+      font-size: 1.1em;
+      letter-spacing: 1px;
+    }
+
+    .header .divider {
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 2px;
+      margin: 20px auto 0;
+    }
+
+    /* ===== 游戏网格 ===== */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    /* ===== 游戏卡片 ===== */
+    .game-card {
+      background: linear-gradient(145deg, #1a1f35, #141829);
+      border: 1px solid #2a2f45;
+      border-radius: 20px;
+      padding: 32px 28px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .game-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--card-color-1, #667eea), var(--card-color-2, #764ba2));
+    }
+
+    .game-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, var(--card-color-1, #667eea), var(--card-color-2, #764ba2));
+      opacity: 0;
+      transition: opacity 0.4s;
+      z-index: 0;
+    }
+
+    .game-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--card-color-1, #667eea);
+      box-shadow: 0 20px 60px rgba(102, 126, 234, 0.15),
+                  0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .game-card:hover::after {
+      opacity: 0.05;
+    }
+
+    .game-card:active {
+      transform: translateY(-4px);
+    }
+
+    .game-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-icon {
+      font-size: 3.2em;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .card-title {
+      font-size: 1.35em;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 0.9em;
+      color: #999;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      flex-grow: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75em;
+      font-weight: 500;
+      border: 1px solid;
+    }
+
+    .tag-edu {
+      color: #4ecdc4;
+      border-color: #4ecdc433;
+      background: #4ecdc410;
+    }
+
+    .tag-rpg {
+      color: #ff6b6b;
+      border-color: #ff6b6b33;
+      background: #ff6b6b10;
+    }
+
+    .tag-math {
+      color: #ffd93d;
+      border-color: #ffd93d33;
+      background: #ffd93d10;
+    }
+
+    .tag-adventure {
+      color: #a29bfe;
+      border-color: #a29bfe33;
+      background: #a29bfe10;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-play {
+      color: #667eea;
+      font-size: 0.9em;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: gap 0.3s;
+    }
+
+    .game-card:hover .card-play {
+      gap: 10px;
+    }
+
+    .card-play .arrow {
+      transition: transform 0.3s;
+    }
+
+    .game-card:hover .card-play .arrow {
+      transform: translateX(4px);
+    }
+
+    .card-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75em;
+      font-weight: 600;
+    }
+
+    .badge-new {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+    }
+
+    .badge-hot {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+    }
+
+    .badge-coming {
+      background: #2a2f45;
+      color: #888;
+    }
+
+    /* ===== "敬请期待"卡片 ===== */
+    .game-card.coming-soon {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .game-card.coming-soon:hover {
+      transform: none;
+      border-color: #2a2f45;
+      box-shadow: none;
+    }
+
+    /* ===== 底部 ===== */
+    .footer {
+      text-align: center;
+      margin-top: 60px;
+      color: #555;
+      font-size: 0.85em;
+    }
+
+    .footer a {
+      color: #667eea;
+      text-decoration: none;
+    }
+
+    /* ===== 移动端适配 ===== */
+    @media (max-width: 640px) {
+      .container {
+        padding: 30px 16px 40px;
+      }
+
+      .header h1 {
+        font-size: 2em;
+      }
+
+      .header-icon {
+        font-size: 3em;
+      }
+
+      .games-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .game-card {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 背景效果 -->
+  <div class="bg-effects">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+  </div>
+  <div class="stars" id="stars"></div>
+
+  <!-- 主体 -->
+  <div class="container">
+    <div class="header">
+      <span class="header-icon">🎮</span>
+      <h1>游戏中心</h1>
+      <p class="subtitle">精选趣味小游戏合集</p>
+      <div class="divider"></div>
+    </div>
+
+    <div class="games-grid" id="games-grid">
+
+      <!-- 🏰 口算大冒险 -->
+      <a class="game-card" href="/math-dungeon/"
+         style="--card-color-1: #667eea; --card-color-2: #764ba2;">
+        <span class="card-icon">🏰</span>
+        <div class="card-title">口算大冒险</div>
+        <div class="card-desc">化身勇者探索数字地牢，用口算能力击败怪物、开宝箱、逛商店，边玩边学！</div>
+        <div class="card-tags">
+          <span class="tag tag-edu">教育</span>
+          <span class="tag tag-rpg">RPG</span>
+          <span class="tag tag-math">口算</span>
+          <span class="tag tag-adventure">冒险</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-play">开始游戏 <span class="arrow">→</span></span>
+          <span class="card-badge badge-hot">🔥 热门</span>
+        </div>
+      </a>
+
+      <!-- 🧩 敬请期待 -->
+      <div class="game-card coming-soon"
+           style="--card-color-1: #555; --card-color-2: #444;">
+        <span class="card-icon">🧩</span>
+        <div class="card-title">更多游戏</div>
+        <div class="card-desc">更多精彩游戏正在开发中，敬请期待...</div>
+        <div class="card-tags">
+          <span class="tag" style="color:#888;border-color:#88888833;background:#88888810;">即将上线</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-play" style="color:#555;">敬请期待</span>
+          <span class="card-badge badge-coming">Coming</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <p>© 2026 Game Hub · 寓教于乐，快乐成长</p>
+    </div>
+  </div>
+
+  <script>
+    // 生成星星粒子
+    (function() {
+      const container = document.getElementById('stars');
+      const count = 60;
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = (Math.random() * 3) + 's';
+        star.style.animationDuration = (2 + Math.random() * 3) + 's';
+        star.style.width = star.style.height = (1 + Math.random() * 2) + 'px';
+        container.appendChild(star);
+      }
+    })();
+  </script>
+</body>
+</html>

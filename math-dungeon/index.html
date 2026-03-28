@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🏰 口算大冒险 - 数字地牢</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/battle.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/ui.css">
+  <link rel="stylesheet" href="css/joystick.css">
+</head>
+<body>
+  <div id="game-container">
+    <!-- ========== 开始界面 ========== -->
+    <div id="screen-title" class="screen active">
+      <div class="title-bg">
+        <div class="title-stars"></div>
+        <h1 class="game-title">
+          <span class="title-icon">🏰</span>
+          <span class="title-text">口算大冒险</span>
+          <span class="title-sub">数字地牢</span>
+        </h1>
+        <div class="title-menu">
+          <button class="btn btn-primary btn-lg" id="btn-new-game">
+            ⚔️ 开始冒险
+          </button>
+          <button class="btn btn-secondary" id="btn-continue" style="display:none">
+            📜 继续冒险
+          </button>
+          <button class="btn btn-info" id="btn-settings">
+            ⚙️ 设置
+          </button>
+        </div>
+        <div class="title-footer">
+          <p>适合年龄：6-12岁 | 口算练习 + 冒险探索</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 难度选择界面 ========== -->
+    <div id="screen-difficulty" class="screen">
+      <div class="panel-center">
+        <h2>📚 选择你的挑战等级</h2>
+        <div class="difficulty-options">
+          <div class="diff-card" data-difficulty="easy">
+            <div class="diff-icon">🌱</div>
+            <div class="diff-name">初级勇士</div>
+            <div class="diff-desc">50以内加减法<br>适合1-2年级</div>
+          </div>
+          <div class="diff-card" data-difficulty="medium">
+            <div class="diff-icon">⚔️</div>
+            <div class="diff-name">中级勇士</div>
+            <div class="diff-desc">100以内加减 + 乘法表<br>适合3-4年级</div>
+          </div>
+          <div class="diff-card" data-difficulty="hard">
+            <div class="diff-icon">🔥</div>
+            <div class="diff-name">高级勇士</div>
+            <div class="diff-desc">四则混合 + 有余数除法<br>适合5-6年级</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="btn-back-title">返回</button>
+      </div>
+    </div>
+
+    <!-- ========== 设置界面 ========== -->
+    <div id="screen-settings" class="screen">
+      <div class="panel-center">
+        <h2>⚙️ 游戏设置</h2>
+        <div class="settings-form">
+          <div class="setting-row">
+            <label>🔊 音效</label>
+            <div class="toggle-switch" id="toggle-sound" data-on="true">
+              <div class="toggle-knob"></div>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label>🎵 背景音乐</label>
+            <div class="toggle-switch" id="toggle-music" data-on="true">
+              <div class="toggle-knob"></div>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label>⏱️ 答题模式</label>
+            <select id="select-mode">
+              <option value="choice">选择题（4选1）</option>
+              <option value="input">手动输入</option>
+              <option value="mixed">混合模式</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-settings-back">✅ 确定</button>
+      </div>
+    </div>
+
+    <!-- ========== 地图探索界面 ========== -->
+    <div id="screen-map" class="screen">
+      <!-- 顶部HUD面板 -->
+      <div class="hud-panel">
+        <!-- 第一行：核心属性 + 小地图 -->
+        <div class="hud-row hud-row-1">
+          <div class="hud-core-stats">
+            <span class="hud-stat hud-stat-floor" id="hud-btn-floor">🏰<span id="hud-floor-text">第1层</span></span>
+            <span class="hud-stat hud-stat-lv" id="hud-lv-btn" title="点击查看经验值">⭐Lv.<span id="hud-level">1</span></span>
+            <span class="hud-stat hud-stat-hp" id="hud-btn-hp">❤️<span id="hud-hp">100</span></span>
+            <span class="hud-stat hud-stat-atk" id="hud-btn-atk">⚔️<span id="hud-atk">10</span></span>
+            <span class="hud-stat hud-stat-def" id="hud-btn-def">🛡️<span id="hud-def">5</span></span>
+            <span class="hud-stat hud-stat-gold" id="hud-btn-gold">💰<span id="hud-gold">0</span></span>
+            <span class="hud-stat hud-stat-ykey" id="hud-btn-ykey">🔮<span id="hud-yellow-keys">2</span></span>
+            <span class="hud-stat hud-stat-rkey" id="hud-btn-rkey"><img src="images/red_key.png" class="hud-icon-img" alt="红钥匙"><span id="hud-red-keys">1</span></span>
+            <span class="hud-stat hud-stat-vision" id="hud-btn-vision">🔭<span id="hud-vision">1</span></span>
+            <span class="hud-stat hud-stat-eye" id="hud-btn-eye" style="display:none;">👁️‍🗨️<span id="hud-eye-text">已激活</span></span>
+          </div>
+          <div class="minimap" id="minimap"></div>
+        </div>
+      </div>
+
+      <!-- 地牢大地图 - 铺满剩余空间 -->
+      <div class="map-viewport" id="map-viewport">
+        <div class="map-grid" id="map-grid">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 战斗界面 ========== -->
+    <div id="screen-battle" class="screen">
+      <div class="battle-scene">
+        <!-- 怪物区 -->
+        <div class="battle-enemy">
+          <div class="enemy-info">
+            <span class="enemy-name" id="enemy-name">🐺 灰狼</span>
+            <div class="enemy-hp-wrap">
+              <div class="enemy-hp-bar" id="enemy-hp-bar" style="width:100%"></div>
+            </div>
+            <span class="enemy-hp-text" id="enemy-hp-text">25/25</span>
+            <div class="enemy-stats-battle">
+              <span class="stat-badge stat-atk">⚔️ <span id="enemy-battle-atk">5</span></span>
+              <span class="stat-badge stat-def">🛡️ <span id="enemy-battle-def">2</span></span>
+            </div>
+          </div>
+          <div class="enemy-sprite" id="enemy-sprite">
+            <span class="sprite-emoji" id="enemy-emoji"></span>
+          </div>
+          <div class="damage-container" id="enemy-damage-container"></div>
+        </div>
+
+        <!-- 战斗效果区 -->
+        <div class="battle-effects" id="battle-effects"></div>
+
+        <!-- 口算题区 -->
+        <div class="battle-question" id="battle-question">
+          <!-- Boss蓄力答题状态栏 -->
+          <div class="boss-charge-status" id="boss-charge-status" style="display:none">
+            <span class="boss-charge-label">⚠️ 紧急格挡！</span>
+            <span class="boss-charge-hint">答对可抵消伤害</span>
+          </div>
+          <div class="combo-display" id="combo-display" style="display:none">
+            <span class="combo-count" id="combo-count">×2</span>
+            <span class="combo-label">连击!</span>
+          </div>
+          <div class="speed-hint" id="speed-hint" style="display:none"></div>
+          <div class="question-text" id="question-text">7 × 8 = ?</div>
+
+          <!-- 选择题模式 -->
+          <div class="answer-choices" id="answer-choices">
+            <button class="choice-btn" data-index="0">48</button>
+            <button class="choice-btn" data-index="1">54</button>
+            <button class="choice-btn" data-index="2">56</button>
+            <button class="choice-btn" data-index="3">64</button>
+          </div>
+
+          <!-- 输入模式 -->
+          <div class="answer-input" id="answer-input" style="display:none">
+            <input type="number" id="input-answer" placeholder="输入答案" autocomplete="off">
+            <button class="btn btn-primary" id="btn-submit-answer">✅</button>
+          </div>
+
+          <div class="timer-bar-wrap">
+            <div class="timer-bar" id="battle-timer-bar"></div>
+          </div>
+        </div>
+
+        <!-- 玩家区 -->
+        <div class="battle-player">
+          <div class="player-sprite" id="player-sprite">
+            <img src="images/monsters/hero/angel.png" alt="勇者" class="battle-hero-img">
+          </div>
+          <div class="damage-container" id="player-damage-container"></div>
+          <div class="player-info">
+            <span class="player-name">⚔️ 勇者</span>
+            <div class="player-hp-wrap">
+              <div class="player-hp-bar" id="player-hp-bar" style="width:100%"></div>
+            </div>
+            <span class="player-hp-text" id="player-hp-text">100/100</span>
+            <div class="player-stats-battle">
+              <span class="stat-badge stat-atk">⚔️ <span id="battle-atk">10</span></span>
+              <span class="stat-badge stat-def">🛡️ <span id="battle-def">5</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 宝箱界面 ========== -->
+    <div id="screen-chest" class="screen">
+      <div class="chest-scene">
+        <div class="chest-visual">
+          <div class="chest-emoji" id="chest-emoji">🧰</div>
+          <div class="chest-title">发现宝箱！</div>
+        </div>
+        <div class="chest-lock">
+          <div class="lock-icon">🔒</div>
+          <div class="lock-label">数字锁</div>
+          <div class="question-text" id="chest-question">45 + 37 = ?</div>
+          <div class="answer-input chest-input">
+            <input type="number" id="chest-input-answer" placeholder="输入答案" autocomplete="off">
+            <button class="btn btn-primary" id="btn-chest-submit">✅</button>
+          </div>
+          <div class="chest-hint">
+            🔒 没有钥匙！答对全部3题可以开锁
+          </div>
+        </div>
+        <div class="chest-result" id="chest-result" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- ========== 商店界面 ========== -->
+    <div id="screen-shop" class="screen">
+      <div class="shop-scene">
+        <div class="shop-header">
+          <span class="shop-keeper">🧙‍♂️</span>
+          <h2>洞窟商人</h2>
+          <p class="shop-greeting" id="shop-greeting">"欢迎光临，勇者！"</p>
+        </div>
+        <div class="shop-items" id="shop-items">
+          <!-- 动态生成 -->
+        </div>
+        <div class="shop-footer">
+          <span>💰 持有金币: <span id="shop-gold">0</span></span>
+          <button class="btn btn-secondary" id="btn-shop-leave">离开商店</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 砍价弹窗 ========== -->
+    <div id="modal-bargain" class="modal" style="display:none">
+      <div class="modal-content bargain-modal">
+        <div class="bargain-header">
+          <span>🧙‍♂️</span>
+          <p>"想便宜点？考考你！"</p>
+        </div>
+        <div class="question-text" id="bargain-question">准备中...</div>
+        <div class="answer-input">
+          <input type="number" id="bargain-input" placeholder="输入答案" autocomplete="off">
+          <button class="btn btn-primary" id="btn-bargain-submit">✅</button>
+        </div>
+        <div class="bargain-hint">答对 → 8折优惠 | 答错 → 原价购买</div>
+      </div>
+    </div>
+
+    <!-- ========== 战斗胜利弹窗 ========== -->
+    <div id="modal-battle-win" class="modal" style="display:none">
+      <div class="modal-content victory-modal">
+        <div class="victory-title">⚔️ 胜利！</div>
+        <div class="victory-content" id="victory-content">
+          <div class="victory-rewards" id="victory-rewards"></div>
+        </div>
+        <!-- 双倍奖励入口 -->
+        <div id="double-reward-section" class="double-reward-section">
+          <button class="btn btn-gold btn-block" id="btn-dr-gold">💰 答题双倍金币</button>
+          <button class="btn btn-exp btn-block" id="btn-dr-exp">⭐ 答题双倍经验</button>
+          <button class="btn btn-secondary btn-block btn-sm" id="btn-dr-skip">跳过</button>
+        </div>
+        <!-- 没有双倍奖励时的继续按钮 -->
+        <button class="btn btn-primary" id="btn-victory-continue" style="display:none">继续探索 →</button>
+      </div>
+    </div>
+
+    <!-- ========== 双倍奖励做题面板（全屏覆盖） ========== -->
+    <div id="double-reward-panel" class="dr-panel" style="display:none">
+      <div class="dr-status-bar">
+        <!-- 第一行：奖励类型 + 收益信息 -->
+        <div class="dr-status-row">
+          <span class="dr-reward-label" id="dr-reward-type">💰 双倍金币</span>
+          <span class="dr-earnings" id="dr-earnings">已赚: +0</span>
+        </div>
+        <!-- 第二行：答题进度圆点 + 剩余题数 -->
+        <div class="dr-status-row">
+          <div class="dr-dots" id="dr-dots">
+            <span class="dr-dot" data-index="0"></span>
+            <span class="dr-dot" data-index="1"></span>
+            <span class="dr-dot" data-index="2"></span>
+          </div>
+          <span class="dr-remaining" id="dr-remaining">还剩 3 题</span>
+        </div>
+      </div>
+      <div id="dr-question-area" class="dr-question-area">
+        <div class="dr-question-text" id="dr-question-text">7 × 8 = ?</div>
+        <div class="dr-choices" id="dr-choices">
+          <button class="dr-choice-btn" data-index="0">48</button>
+          <button class="dr-choice-btn" data-index="1">54</button>
+          <button class="dr-choice-btn" data-index="2">56</button>
+          <button class="dr-choice-btn" data-index="3">64</button>
+        </div>
+        <div class="timer-bar-wrap" style="max-width:320px;margin-top:12px;">
+          <div class="timer-bar" id="dr-timer-bar"></div>
+        </div>
+      </div>
+      <div id="dr-result" class="dr-result" style="display:none">
+        <div class="dr-result-emoji" id="dr-result-emoji">🎉</div>
+        <div class="dr-result-msg" id="dr-result-msg">完美！奖励翻倍！</div>
+        <div class="dr-result-detail" id="dr-result-detail">额外获得 💰 +12 金币</div>
+        <button class="btn btn-primary" id="btn-dr-continue">继续探索 →</button>
+      </div>
+    </div>
+
+    <!-- ========== 游戏结束界面 ========== -->
+    <div id="modal-gameover" class="modal" style="display:none">
+      <div class="modal-content gameover-modal">
+        <div class="gameover-title">💀 冒险结束...</div>
+        <div class="gameover-stats" id="gameover-stats">
+          <p>到达层数: <span id="go-floor">1</span></p>
+          <p>击败怪物: <span id="go-kills">0</span></p>
+          <p>答对题数: <span id="go-correct">0</span></p>
+          <p>正确率: <span id="go-accuracy">0%</span></p>
+        </div>
+        <button class="btn btn-primary" id="btn-restart">🔄 再来一次</button>
+        <button class="btn btn-secondary" id="btn-go-title">🏠 回到首页</button>
+      </div>
+    </div>
+
+    <!-- ========== 隐藏墙壁答题弹窗 ========== -->
+    <div id="modal-hidden-puzzle" class="modal" style="display:none">
+      <div class="modal-content hidden-puzzle-modal">
+        <div class="hidden-puzzle-header">
+          <span class="hidden-puzzle-icon">🧱</span>
+          <div class="hidden-puzzle-title">神秘墙壁</div>
+          <div class="hidden-puzzle-desc">墙上刻着奇怪的符文…</div>
+        </div>
+        <div class="hidden-puzzle-body">
+          <div class="question-text" id="hidden-puzzle-question">? + ? = ?</div>
+          <!-- 选择题模式 -->
+          <div class="hidden-puzzle-choices" id="hidden-puzzle-choices">
+            <button class="hidden-choice-btn" data-index="0">0</button>
+            <button class="hidden-choice-btn" data-index="1">0</button>
+            <button class="hidden-choice-btn" data-index="2">0</button>
+            <button class="hidden-choice-btn" data-index="3">0</button>
+          </div>
+          <!-- 输入模式 -->
+          <div class="answer-input hidden-puzzle-input" id="hidden-puzzle-input" style="display:none">
+            <input type="number" id="hidden-input-answer" placeholder="输入答案" autocomplete="off">
+            <button class="btn btn-primary" id="btn-hidden-submit">✅</button>
+          </div>
+        </div>
+        <div class="hidden-puzzle-footer">
+          <button class="btn btn-secondary btn-sm" id="btn-hidden-cancel">放弃离开</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 怪物信息面板（真实之眼） ========== -->
+    <div id="modal-monster-info" class="modal" style="display:none">
+      <div class="modal-content monster-info-modal">
+        <div class="mi-header">
+          <div class="mi-img" id="mi-img"></div>
+          <div class="mi-name" id="mi-name">🐺 灰狼</div>
+        </div>
+        <div class="mi-stats">
+          <div class="mi-stat mi-stat-hp">❤️ <span id="mi-hp">0</span></div>
+          <div class="mi-stat mi-stat-atk">⚔️ <span id="mi-atk">0</span></div>
+          <div class="mi-stat mi-stat-def">🛡️ <span id="mi-def">0</span></div>
+        </div>
+        <div class="mi-divider">⚔️ 战斗预测</div>
+        <div class="mi-prediction" id="mi-prediction"></div>
+        <button class="btn btn-secondary btn-sm" onclick="Utils.hideModal('modal-monster-info')">关闭</button>
+      </div>
+    </div>
+
+    <!-- ========== 过关界面 ========== -->
+    <div id="modal-floor-clear" class="modal" style="display:none">
+      <div class="modal-content floor-clear-modal">
+        <div class="floor-clear-title">🎉 通过！</div>
+        <div class="floor-clear-content" id="floor-clear-content"></div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;">
+          <button class="btn btn-secondary" id="btn-stay-floor">留在本层 🔄</button>
+          <button class="btn btn-primary" id="btn-next-floor">进入下一层 ⬇️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 故事对话面板 ========== -->
+    <div id="story-panel" class="story-panel" onclick="StorySystem.onTap()">
+      <div class="story-box">
+        <div class="story-header">
+          <span class="story-icon" id="story-icon">📖</span>
+          <span class="story-speaker" id="story-speaker">旁白</span>
+        </div>
+        <div class="story-text" id="story-text"></div>
+        <div class="story-hint" id="story-hint">点击继续 ▶</div>
+      </div>
+    </div>
+
+    <!-- ========== 传送门确认弹窗 ========== -->
+    <div id="modal-portal" class="modal" style="display:none">
+      <div class="modal-content portal-modal">
+        <div class="portal-modal-icon">🌀</div>
+        <div class="portal-modal-title">传送门</div>
+        <div class="portal-modal-desc" id="portal-modal-desc"></div>
+        <div class="portal-modal-info" id="portal-modal-info"></div>
+        <div class="portal-modal-btns">
+          <button class="btn btn-portal" id="btn-portal-use">🔮 使用传送石</button>
+          <button class="btn btn-secondary" id="btn-portal-walk">🚶 不传送，直接走过</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 通用消息提示 ========== -->
+    <div id="toast-container"></div>
+  </div>
+
+  <!-- 脚本 -->
+  <script src="js/utils.js"></script>
+  <script src="js/sound-manager.js"></script>
+  <script src="js/math-engine.js"></script>
+  <script src="js/game-data.js"></script>
+  <script src="js/game-state.js"></script>
+  <script src="js/map-generator.js"></script>
+  <script src="js/map-renderer.js"></script>
+  <script src="js/battle-system.js"></script>
+  <script src="js/chest-system.js"></script>
+  <script src="js/shop-system.js"></script>
+  <script src="js/ui-manager.js"></script>
+  <script src="js/story-system.js"></script>
+  <script src="js/joystick.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
